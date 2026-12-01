@@ -1,0 +1,7 @@
+# 统一以 LF 存储与检出，避免 Windows 上的 CRLF 让 biome 等工具误判「格式不一致」
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.webp binary
