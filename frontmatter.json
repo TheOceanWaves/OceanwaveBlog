@@ -60,6 +60,26 @@
           "title": "language",
           "name": "language",
           "type": "string"
+        },
+        {
+          "title": "chapter",
+          "name": "chapter",
+          "type": "string"
+        },
+        {
+          "title": "chapterTitle",
+          "name": "chapterTitle",
+          "type": "string"
+        },
+        {
+          "title": "section",
+          "name": "section",
+          "type": "string"
+        },
+        {
+          "title": "sectionTitle",
+          "name": "sectionTitle",
+          "type": "string"
         }
       ]
     }

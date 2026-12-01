@@ -12,6 +12,12 @@ const postsCollection = defineCollection({
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
 
+		/* Learning path: chapter / section assignment */
+		chapter: z.string().optional().default(""), // Chapter number, e.g. "02"
+		chapterTitle: z.string().optional().default(""), // Chapter title, e.g. "基础语法"
+		section: z.string().optional().default(""), // Section number, e.g. "2.2"
+		sectionTitle: z.string().optional().default(""), // Section title, e.g. "数据类型与类型转换"
+
 		/* For internal use */
 		prevTitle: z.string().default(""),
 		prevSlug: z.string().default(""),
