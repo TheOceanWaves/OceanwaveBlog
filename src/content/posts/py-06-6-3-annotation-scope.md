@@ -480,6 +480,20 @@ pyright 也有对应开关：`deprecateTypingAliases`，默认 `"false"`，可�
 
 另外 `List` 的文档还建议：给参数标注时优先用抽象类型（如 `Sequence[int]`、`Iterable[int]`）而不是具体类型，这样调用方传元组、列表等都能接受。
 
+```python
+from typing import Sequence
+
+def total(values: Sequence[int]) -> int:
+    return sum(values)
+
+print(total([1, 2, 3]))   # 6
+print(total((1, 2, 3)))   # 6
+```
+
+`Sequence` 的原始类型是 `collections.abc.Sequence`（`typing.get_origin(Sequence[int])` 就是它），它描述的是「按顺序、能取下标、但不保证能改」的序列。运行时它照样什么都收——**宽的是检查器那一侧**。
+
+前提是这个函数**只读不改**：一旦你打算在函数里 `values.append(...)`，就必须写 `List[int]`，因为 `Sequence` 保证不了可修改。三种写法的完整选型见同小节《[-> 是什么意思？Python 函数返回类型注解详解](../py-06-6-3-return-type-annotation/)》里的「三种写法怎么选」。
+
 ### 6.4 标了注解不等于类型安全
 
 注解是**给人看的承诺**，不是运行时护栏。三个常见误解：

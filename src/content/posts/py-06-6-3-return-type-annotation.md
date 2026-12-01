@@ -71,6 +71,47 @@ def twoSum(self, nums: List[int], target: int) -> List[int]:
 
 类似的还有 `Dict[str, int]`（键是字符串、值是整数的字典）、`Tuple[int, str]`、`Set[float]` 等，都来自 `typing`。
 
+再把整个参数标注 `nums: List[int]` 拆开，就是三段：
+
+| 片段 | 身份 | 说明 |
+|---|---|---|
+| `nums` | 参数名 | 调用方传进来的那个值，运行时就是个普通对象 |
+| `:` | 分隔符 | Python 规定「参数名 + 冒号 + 类型」就是参数注解 |
+| `List[int]` | 类型表达式 | 泛型别名，可以任意复杂（`Dict[str, list[int]]` 也合法） |
+
+整串读作：**「`nums` 是一个装 int 的列表」**。
+
+注意它**没有定义** `nums`，只是**声明**它——真正的赋值还是靠函数调用时传进来的那个值，注解不创建变量、不做转换、也不检查（见下文「关键：注解不影响运行」）。
+
+### 三种写法怎么选
+
+同一件事常见三种标注，选哪个取决于「你想表达多精确的约束」：
+
+```python
+from typing import List, Sequence
+
+def a(nums: List[int]) -> None: ...      # 精确：就是列表
+def b(nums: list[int]) -> None: ...      # 同上，3.9+ 内置写法，不用 import
+def c(nums: Sequence[int]) -> None: ...  # 更宽：列表、元组等只读序列都能接受
+```
+
+- `List[int]` 与 `list[int]` 在类型检查器眼里**完全等价**（`typing.get_origin` 两者都是 `list`），只是后者要 3.9+ 且不用 import；运行时它们是两个不同对象（`list[int] == List[int]` 是 `False`）。
+- `Sequence[int]` 是**更抽象**的写法：`collections.abc.Sequence` 描述的是「按顺序、能取下标、但不保证能改」的序列。运行时它照样什么都收，宽的是**检查器**那一侧。
+
+什么时候该用 `Sequence[int]`？当参数**只被读取、不被修改**时，用抽象类型比用具体类型好——调用方传元组、列表、各种自定义序列都能接受，函数却不需要承诺「我会原地改它」：
+
+```python
+from typing import Sequence
+
+def total(values: Sequence[int]) -> int:
+    return sum(values)
+
+total([1, 2, 3])   # 6
+total((1, 2, 3))   # 6
+```
+
+反过来，如果你打算在函数里 `values.append(...)` 或 `values[0] = ...`，那就必须写 `List[int]`，因为 `Sequence` 保证不了可修改。
+
 **为什么力扣的题目里到处是 `List[int]` 而不是 `list[int]`？**
 因为 `list[int]` 这种写法要 **Python 3.9+** 才支持，而力扣要兼容更早的版本（3.8），所以统一用 `typing.List`。两种写法在 3.9+ 完全等价：
 
@@ -164,7 +205,7 @@ names: List[str] = []
 - **默认不加注解**：脚本、小工具、一次性代码，加注解是负担。公开 API、库代码、团队协作代码、给人看的示例代码，加注解收益最大。
 - **可空要标出来**：`Optional[str]` 等价于 `str | None`（3.10+），表示「可能是字符串，也可能是 None」。
 - **返回多种类型**：`-> int | str` 或 `-> Union[int, str]`。
-- **参数是容器**：`-> List[int]` 而不是 `-> list`，兼容老版本。
+- **参数是容器**：优先写抽象类型（`Sequence[int]`、`Iterable[int]`）而不是具体类型（`List[int]`），这样调用方传元组、列表都能接受；确实要在函数里修改内容时才用 `List[int]`。另外 `List[int]` 而不是 `list[int]` 是为了兼容 3.8 老版本。
 
 ## 和力扣的关系
 
