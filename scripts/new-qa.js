@@ -101,7 +101,10 @@ const tags = String(args.tags || "")
 
 const prefix = FILE_PREFIX[moduleId] ?? moduleId.slice(0, 2);
 const slug = String(args.slug);
-const fileName = `${prefix}-${args.chapter}-${args.section}-${slug}.md`;
+// Section ids such as "6.3" become "6-3" in file names, keeping the existing
+// py-<chapter>-<section>-<slug> naming style and URL-friendly paths.
+const sectionPart = String(args.section).replace(/\./g, "-");
+const fileName = `${prefix}-${args.chapter}-${sectionPart}-${slug}.md`;
 const targetDir = path.join("src", "content", "posts");
 const fullPath = path.join(targetDir, fileName);
 
@@ -140,4 +143,4 @@ console.log(`  module  : ${moduleId} ${module.title}`);
 console.log(`  chapter : ${chapter.id} ${chapter.title}`);
 console.log(`  section : ${section.id} ${section.title}`);
 if (section.url) console.log(`  problem : ${section.url}`);
-console.log(`  url     : /posts/${prefix}-${args.chapter}-${args.section}-${slug}/`);
+console.log(`  url     : /posts/${prefix}-${args.chapter}-${sectionPart}-${slug}/`);
