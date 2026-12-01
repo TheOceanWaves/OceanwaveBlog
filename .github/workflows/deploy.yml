@@ -8,7 +8,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
-  actions: read
+  actions: write
 
 concurrency:
   group: pages
@@ -42,19 +42,31 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
-        # upload-pages-artifact hard-codes overwrite:false, so a re-run of this
+      - name: Remove stale artifact from a previous attempt
+        # upload-pages-artifact hard-codes overwrite:false, so re-running this
         # workflow leaves a second artifact named "github-pages" behind and
         # actions/deploy-pages then fails with "Multiple artifacts named
-        # github-pages were unexpectedly found". Uploading directly with
-        # overwrite:true keeps exactly one artifact per run.
-        uses: actions/upload-artifact@v4
+        # github-pages were unexpectedly found". Clearing the leftovers first
+        # keeps exactly one artifact per attempt.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          ids=$(gh api "repos/${REPO}/actions/runs/${RUN_ID}/artifacts" \
+            --jq '.artifacts[] | select(.name == "github-pages") | .id')
+          for id in ${ids}; do
+            echo "deleting stale artifact ${id}"
+            gh api -X DELETE "repos/${REPO}/actions/artifacts/${id}"
+          done
+
+      - name: Upload artifact
+        # Must stay upload-pages-artifact: it tars the site into a single file
+        # so the Pages deployment never sees symlinks or hard links, which
+        # actions/deploy-pages rejects.
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: github-pages
           path: ./dist
-          overwrite: true
-          if-no-files-found: error
-          retention-days: 1
 
       - name: Wait for artifact to become visible
         # The artifact index is eventually consistent: right after the upload
