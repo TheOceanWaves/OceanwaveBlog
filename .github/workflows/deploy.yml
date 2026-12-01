@@ -8,6 +8,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
@@ -42,9 +43,39 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        # upload-pages-artifact hard-codes overwrite:false, so a re-run of this
+        # workflow leaves a second artifact named "github-pages" behind and
+        # actions/deploy-pages then fails with "Multiple artifacts named
+        # github-pages were unexpectedly found". Uploading directly with
+        # overwrite:true keeps exactly one artifact per run.
+        uses: actions/upload-artifact@v4
         with:
+          name: github-pages
           path: ./dist
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Wait for artifact to become visible
+        # The artifact index is eventually consistent: right after the upload
+        # the deploy step can still report "Found 0 artifact(s)". Poll until
+        # the API sees it.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          for i in $(seq 1 12); do
+            count=$(gh api "repos/${REPO}/actions/runs/${RUN_ID}/artifacts" \
+              --jq '[.artifacts[] | select(.name == "github-pages")] | length')
+            echo "attempt ${i}: artifacts named github-pages = ${count}"
+            if [ "${count}" -ge 1 ]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::artifact github-pages did not become visible in time"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
