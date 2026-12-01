@@ -1,23 +1,29 @@
-/* Create a new Q&A entry markdown file for the Python learning notebook.
+/* Create a new Q&A entry markdown file for the learn notebook.
  *
  * Usage:
- *   node scripts/new-qa.js --chapter 02 --section 2.2 --slug type-of-age \
- *     --title "print(type(age)) 的作用是什么" --tags "类型转换,input"
+ *   node scripts/new-qa.js --module python --chapter 02 --section 2.2 \
+ *     --slug type-of-age --title "print(type(age)) 的作用是什么" --tags "类型转换,input"
+ *
+ *   node scripts/new-qa.js --module leetcode --chapter 01 --section 1 \
+ *     --slug two-sum --title "1. 两数之和" --tags "哈希表,数组"
  *
  * Options:
- *   --chapter      章节号，如 02                (必填)
- *   --section      小节号，如 2.2               (必填)
- *   --slug         URL 短名，如 type-of-age    (必填)
- *   --title        问题原文（作为文章标题）      (必填)
- *   --tags         知识点标签，逗号分隔          (可选)
- *   --description  一句话摘要                    (可选)
+ *   --module      学习模块，python 或 leetcode      (必填)
+ *   --chapter     章节 / 分类编号，如 02            (必填)
+ *   --section     小节编号 / 题号，如 2.2           (必填)
+ *   --slug        URL 短名，如 type-of-age          (必填)
+ *   --title       问题原文（作为文章标题）            (必填)
+ *   --tags        知识点标签，逗号分隔                (可选)
+ *   --description 一句话摘要                          (可选)
  *
- * 章节名 / 小节名会自动从 src/constants/curriculum.ts 中查出来，
- * 避免手写导致与目录不一致。生成后请把答案正文填进文件末尾。
+ * 章节名与小节名会直接从 src/constants/ 下的目录数据里查出来，
+ * 不会与 /learn/ 页面显示的目录跑偏。
  */
 
 import fs from "fs";
 import path from "path";
+
+const FILE_PREFIX = { python: "py", leetcode: "lc" };
 
 function getDate() {
 	const today = new Date();
@@ -44,46 +50,48 @@ function parseArgs(argv) {
 	return args;
 }
 
-/** Look up a chapter/section title in the curriculum source of truth. */
-function lookupTitle(curriculumSource, id) {
-	const escaped = id.replace(/\./g, "\\.");
-	const match = curriculumSource.match(
-		new RegExp(`id: "${escaped}",\\s*title: "([^"]+)"`),
-	);
-	return match ? match[1] : "";
-}
-
 const args = parseArgs(process.argv.slice(2));
 
-const required = ["chapter", "section", "slug", "title"];
+const required = ["module", "chapter", "section", "slug", "title"];
 const missing = required.filter((key) => !args[key] || args[key] === true);
 if (missing.length > 0) {
 	console.error(
 		`Error: missing required option(s): ${missing.join(", ")}\n\nUsage:\n` +
-			`  node scripts/new-qa.js --chapter 02 --section 2.2 --slug type-of-age --title "问题原文" --tags "标签1,标签2"`,
+			`  node scripts/new-qa.js --module python --chapter 02 --section 2.2 --slug type-of-age --title "问题原文" --tags "标签1,标签2"`,
 	);
 	process.exit(1);
 }
 
-const curriculumPath = path.join("src", "constants", "curriculum.ts");
-const curriculumSource = fs.existsSync(curriculumPath)
-	? fs.readFileSync(curriculumPath, "utf-8")
-	: "";
+const moduleId = String(args.module);
 
-const chapterTitle = lookupTitle(curriculumSource, String(args.chapter));
-const sectionTitle = lookupTitle(curriculumSource, String(args.section));
+// Load the real curriculum so chapter / section titles can never drift.
+const curriculumUrl = new URL("../src/constants/curriculum.ts", import.meta.url);
+const { modules } = await import(curriculumUrl.href);
 
-if (!chapterTitle) {
-	console.warn(
-		`Warning: chapter "${args.chapter}" not found in ${curriculumPath}; ` +
-			`add it there first so the entry shows up in the /learn/ outline.`,
+const module = modules.find((m) => m.id === moduleId);
+if (!module) {
+	console.error(
+		`Error: unknown module "${moduleId}". Available: ${modules.map((m) => m.id).join(", ")}`,
 	);
+	process.exit(1);
 }
-if (!sectionTitle) {
-	console.warn(
-		`Warning: section "${args.section}" not found in ${curriculumPath}; ` +
-			`add it there first so the entry shows up in the /learn/ outline.`,
+
+const chapter = module.chapters.find((c) => c.id === String(args.chapter));
+if (!chapter) {
+	console.error(
+		`Error: chapter "${args.chapter}" not found in module "${moduleId}".\n` +
+			`Available: ${module.chapters.map((c) => `${c.id}(${c.title})`).join(", ")}`,
 	);
+	process.exit(1);
+}
+
+const section = chapter.sections.find((s) => s.id === String(args.section));
+if (!section) {
+	console.error(
+		`Error: section "${args.section}" not found in chapter "${args.chapter}".\n` +
+			`Available: ${chapter.sections.map((s) => s.id).join(", ")}`,
+	);
+	process.exit(1);
 }
 
 const tags = String(args.tags || "")
@@ -91,8 +99,9 @@ const tags = String(args.tags || "")
 	.map((tag) => tag.trim())
 	.filter(Boolean);
 
+const prefix = FILE_PREFIX[moduleId] ?? moduleId.slice(0, 2);
 const slug = String(args.slug);
-const fileName = `py-${args.chapter}-${args.section}-${slug}.md`;
+const fileName = `${prefix}-${args.chapter}-${args.section}-${slug}.md`;
 const targetDir = path.join("src", "content", "posts");
 const fullPath = path.join(targetDir, fileName);
 
@@ -101,17 +110,21 @@ if (fs.existsSync(fullPath)) {
 	process.exit(1);
 }
 
+const escape = (value) =>
+	String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+
 const content = `---
-title: "${String(args.title).replace(/"/g, '\\"')}"
+title: "${escape(args.title)}"
 published: ${getDate()}
-description: "${String(args.description || "").replace(/"/g, '\\"')}"
+description: "${escape(args.description || "")}"
 image: ''
-tags: [${tags.map((tag) => `"${tag}"`).join(", ")}]
-category: "${chapterTitle}"
+tags: [${tags.map((tag) => `"${escape(tag)}"`).join(", ")}]
+category: "${escape(chapter.title)}"
+module: "${moduleId}"
 chapter: "${args.chapter}"
-chapterTitle: "${chapterTitle}"
+chapterTitle: "${escape(chapter.title)}"
 section: "${args.section}"
-sectionTitle: "${sectionTitle}"
+sectionTitle: "${escape(section.title)}"
 draft: false
 lang: ''
 ---
@@ -122,7 +135,9 @@ lang: ''
 fs.mkdirSync(targetDir, { recursive: true });
 fs.writeFileSync(fullPath, content);
 
-console.log(`Q&A entry created: ${fullPath}`);
-console.log(`  chapter : ${args.chapter} ${chapterTitle || "(未匹配)"}`);
-console.log(`  section : ${args.section} ${sectionTitle || "(未匹配)"}`);
-console.log(`  url     : /posts/py-${args.chapter}-${args.section}-${slug}/`);
+console.log(`entry created: ${fullPath}`);
+console.log(`  module  : ${moduleId} ${module.title}`);
+console.log(`  chapter : ${chapter.id} ${chapter.title}`);
+console.log(`  section : ${section.id} ${section.title}`);
+if (section.url) console.log(`  problem : ${section.url}`);
+console.log(`  url     : /posts/${prefix}-${args.chapter}-${args.section}-${slug}/`);

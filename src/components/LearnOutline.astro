@@ -1,0 +1,100 @@
+---
+import { getPostUrlBySlug } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+import type { LearnOutline } from "@/types/learn";
+
+interface Props {
+	outline: LearnOutline;
+}
+
+const { outline } = Astro.props;
+const formatDate = (date: Date) => date.toISOString().substring(0, 10);
+---
+
+<div class="flex flex-col gap-6">
+	{
+		outline.chapters.map((chapter) => {
+			const chapterCount = chapter.sections.reduce(
+				(sum, section) => sum + section.entries.length,
+				0,
+			);
+			return (
+				<section class="mb-6 last:mb-0">
+					<div class="flex items-baseline gap-3 mb-3">
+						<span class="font-mono text-sm font-bold text-[var(--primary)]">
+							{chapter.id}
+						</span>
+						<h2 class="font-bold text-xl text-black/90 dark:text-white/90 m-0">
+							{chapter.title}
+						</h2>
+						<span class="text-sm text-black/30 dark:text-white/30 shrink-0">
+							{chapterCount} 条
+						</span>
+					</div>
+
+					<div class="flex flex-col gap-2">
+						{chapter.sections.map((section) => (
+							<div class="rounded-xl bg-black/[0.03] dark:bg-white/[0.05] px-4 py-3">
+								<div class="flex items-baseline gap-2 mb-1 flex-wrap">
+									<span class="font-mono text-xs font-bold text-[var(--primary)]">
+										{section.id}
+									</span>
+									{section.url ? (
+										<a
+											href={section.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="font-bold text-black/85 dark:text-white/85 hover:text-[var(--primary)] transition inline-flex items-center gap-1"
+										>
+											{section.title}
+											<Icon
+												name="fa6-solid:arrow-up-right-from-square"
+												class="text-[0.65rem] opacity-60"
+											/>
+										</a>
+									) : (
+										<span class="font-bold text-black/85 dark:text-white/85">
+											{section.title}
+										</span>
+									)}
+									{section.meta && (
+										<span class="text-xs text-black/30 dark:text-white/30">
+											{section.meta}
+										</span>
+									)}
+									<span class="text-xs text-black/30 dark:text-white/30 shrink-0 ml-auto">
+										{section.entries.length === 0
+											? "待记录"
+											: `${section.entries.length} 条`}
+									</span>
+								</div>
+
+								{section.entries.length > 0 && (
+									<ul class="list-none m-0 p-0 flex flex-col gap-1 mt-2">
+										{section.entries.map((entry) => (
+											<li class="flex items-baseline gap-2">
+												<Icon
+													name="material-symbols:subdirectory-arrow-right-rounded"
+													class="text-[1rem] text-black/30 dark:text-white/30 shrink-0"
+												/>
+												<a
+													href={getPostUrlBySlug(entry.slug)}
+													class="text-[var(--primary)] hover:underline underline-offset-4 transition"
+												>
+													{entry.title}
+												</a>
+												<span class="text-xs text-black/25 dark:text-white/25 shrink-0 ml-auto">
+													{formatDate(entry.published)}
+												</span>
+											</li>
+										))}
+									</ul>
+								)}
+							</div>
+						))}
+					</div>
+				</section>
+			);
+		})
+	}
+</div>

@@ -12,7 +12,8 @@ const postsCollection = defineCollection({
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
 
-		/* Learning path: chapter / section assignment */
+		/* Learning path: module / chapter / section assignment */
+		module: z.string().optional().default("python"), // Which learn module, e.g. "python" / "leetcode"
 		chapter: z.string().optional().default(""), // Chapter number, e.g. "02"
 		chapterTitle: z.string().optional().default(""), // Chapter title, e.g. "基础语法"
 		section: z.string().optional().default(""), // Section number, e.g. "2.2"

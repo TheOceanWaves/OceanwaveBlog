@@ -1,8 +1,15 @@
 import { type CollectionEntry, getCollection } from "astro:content";
-import { curriculum } from "@constants/curriculum";
+import { modules } from "@constants/curriculum";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getCategoryUrl } from "@utils/url-utils.ts";
+import type {
+	LearnChapterOutline,
+	LearnEntry,
+	LearnModule,
+	LearnModuleSummary,
+	LearnOutline,
+} from "@/types/learn";
 
 // // Retrieve posts and sort them by publication date
 async function getRawSortedPosts() {
@@ -113,79 +120,62 @@ export async function getCategoryList(): Promise<Category[]> {
 	return ret;
 }
 
-export type LearnEntry = {
-	slug: string;
-	title: string;
-	description: string;
-	published: Date;
-};
-
-export type LearnSectionOutline = {
-	id: string;
-	title: string;
-	entries: LearnEntry[];
-};
-
-export type LearnChapterOutline = {
-	id: string;
-	title: string;
-	sections: LearnSectionOutline[];
-};
-
-export type LearnOutline = {
-	chapters: LearnChapterOutline[];
-	totalEntries: number;
-	recordedChapters: number;
-	recordedSections: number;
-};
-
 /**
- * Join the static curriculum with the recorded posts to build the
- * chapter -> section -> entry outline used by the /learn/ page.
+ * Join a module's static curriculum with the recorded posts to build the
+ * chapter -> section -> entry outline used by the module pages.
  *
  * Sections with no recorded entry are kept (and shown as "待记录"),
  * because the curriculum doubles as a study roadmap.
  * Entries whose section is missing from the curriculum are collected into
  * an extra chapter so that nothing silently disappears from the outline.
  */
-export async function getLearnOutline(): Promise<LearnOutline> {
+export async function getLearnOutline(
+	learnModule: LearnModule,
+): Promise<LearnOutline> {
 	const posts = await getSortedPostsList();
 
+	// Key entries by "chapter|section" so that modules with overlapping
+	// section ids (e.g. "1" vs "2.2") never mix.
 	const bySection = new Map<string, LearnEntry[]>();
 	for (const post of posts) {
+		if (post.data.module !== learnModule.id) continue;
 		const sectionId = post.data.section;
 		if (!sectionId) continue;
-		const list = bySection.get(sectionId) ?? [];
+		const key = `${post.data.chapter}|${sectionId}`;
+		const list = bySection.get(key) ?? [];
 		list.push({
 			slug: post.slug,
 			title: post.data.title,
 			description: post.data.description,
 			published: post.data.published,
 		});
-		bySection.set(sectionId, list);
+		bySection.set(key, list);
 	}
 
 	for (const list of bySection.values()) {
 		list.sort((a, b) => b.published.getTime() - a.published.getTime());
 	}
 
-	const knownSectionIds = new Set(
-		curriculum.flatMap((chapter) => chapter.sections.map((s) => s.id)),
+	const knownSectionKeys = new Set(
+		learnModule.chapters.flatMap((chapter) =>
+			chapter.sections.map((s) => `${chapter.id}|${s.id}`),
+		),
 	);
 
-	const chapters: LearnChapterOutline[] = curriculum.map((chapter) => ({
-		id: chapter.id,
-		title: chapter.title,
-		sections: chapter.sections.map((section) => ({
-			id: section.id,
-			title: section.title,
-			entries: bySection.get(section.id) ?? [],
-		})),
-	}));
+	const chapters: LearnChapterOutline[] = learnModule.chapters.map(
+		(chapter) => ({
+			id: chapter.id,
+			title: chapter.title,
+			sections: chapter.sections.map((section) => ({
+				...section,
+				entries: bySection.get(`${chapter.id}|${section.id}`) ?? [],
+			})),
+		}),
+	);
 
 	// Entries that point at a section absent from the curriculum: keep them visible.
 	const orphans = [...bySection.entries()]
-		.filter(([sectionId]) => !knownSectionIds.has(sectionId))
+		.filter(([key]) => !knownSectionKeys.has(key))
 		.flatMap(([, entries]) => entries);
 	if (orphans.length > 0) {
 		chapters.push({
@@ -209,11 +199,54 @@ export async function getLearnOutline(): Promise<LearnOutline> {
 	}
 
 	return {
+		learnModule,
 		chapters,
-		totalEntries: posts.filter((post) => post.data.section).length,
-		recordedChapters: chapters.filter((chapter) =>
-			chapter.sections.some((section) => section.entries.length > 0),
+		totalEntries: posts.filter(
+			(post) => post.data.module === learnModule.id && post.data.section,
 		).length,
 		recordedSections,
 	};
+}
+
+/**
+ * Summary of every learn module: counts plus the most recent entries,
+ * used by the /learn/ module index page.
+ */
+export async function getLearnModuleSummaries(
+	recentPerModule = 5,
+): Promise<LearnModuleSummary[]> {
+	const posts = await getSortedPostsList();
+
+	return Promise.all(
+		modules.map(async (learnModule) => {
+			const modulePosts = posts.filter(
+				(post) => post.data.module === learnModule.id && post.data.section,
+			);
+			const sectionCount = learnModule.chapters.reduce(
+				(sum, chapter) => sum + chapter.sections.length,
+				0,
+			);
+			const recordedSections = new Set(
+				modulePosts.map((post) => `${post.data.chapter}|${post.data.section}`),
+			).size;
+
+			return {
+				id: learnModule.id,
+				title: learnModule.title,
+				subtitle: learnModule.subtitle,
+				intro: learnModule.intro,
+				path: learnModule.path,
+				chapterCount: learnModule.chapters.length,
+				sectionCount,
+				totalEntries: modulePosts.length,
+				recordedSections,
+				recent: modulePosts.slice(0, recentPerModule).map((post) => ({
+					slug: post.slug,
+					title: post.data.title,
+					description: post.data.description,
+					published: post.data.published,
+				})),
+			};
+		}),
+	);
 }

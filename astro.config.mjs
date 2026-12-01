@@ -26,8 +26,8 @@ import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-cop
 
 // https://astro.build/config
 export default defineConfig({
-	site: "https://theoceanwaves.github.io/python-notes/",
-	base: "/python-notes/",
+	site: "https://theoceanwaves.github.io/OceanwaveBlog/",
+	base: "/OceanwaveBlog/",
 	trailingSlash: "always",
 	integrations: [
 		tailwind({

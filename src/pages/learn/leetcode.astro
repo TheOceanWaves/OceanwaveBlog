@@ -1,0 +1,86 @@
+---
+import LearnOutline from "@components/LearnOutline.astro";
+import { getModule } from "@constants/curriculum";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getLearnOutline } from "@utils/content-utils";
+import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+
+const learnModule = getModule("leetcode");
+if (!learnModule) throw new Error("Learn module 'leetcode' not found");
+const outline = await getLearnOutline(learnModule);
+
+const sectionCount = learnModule.chapters.reduce(
+	(sum, chapter) => sum + chapter.sections.length,
+	0,
+);
+const progress =
+	sectionCount === 0
+		? 0
+		: Math.round((outline.recordedSections / sectionCount) * 100);
+---
+
+<MainGridLayout title={learnModule.title} description={learnModule.subtitle}>
+	<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
+		<div id="learn-container" class="card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full">
+			<!-- page title -->
+			<div class="relative onload-animation">
+				<div
+					data-pagefind-body
+					data-pagefind-weight="10"
+					data-pagefind-meta="title"
+					class="transition w-full block font-bold mb-3
+					text-3xl md:text-[2.25rem]/[2.75rem]
+					text-black/90 dark:text-white/90
+					md:before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
+					before:absolute before:top-[0.75rem] before:left-[-1.125rem]
+				">
+					{learnModule.title}
+				</div>
+			</div>
+
+			<!-- intro -->
+			<div class="onload-animation text-75 mb-5">
+				{learnModule.intro}
+			</div>
+
+			<!-- stats -->
+			<div class="onload-animation flex flex-wrap gap-3 mb-3">
+				<div class="flex items-center gap-2 px-3 h-9 rounded-lg bg-black/5 dark:bg-white/10 text-sm text-black/70 dark:text-white/70">
+					<Icon name="material-symbols:category-rounded" class="text-[1.25rem] text-[var(--primary)]"></Icon>
+					<span>{outline.chapters.length} 个分类</span>
+				</div>
+				<div class="flex items-center gap-2 px-3 h-9 rounded-lg bg-black/5 dark:bg-white/10 text-sm text-black/70 dark:text-white/70">
+					<Icon name="material-symbols:checklist-rounded" class="text-[1.25rem] text-[var(--primary)]"></Icon>
+					<span>{sectionCount} 道题</span>
+				</div>
+				<div class="flex items-center gap-2 px-3 h-9 rounded-lg bg-black/5 dark:bg-white/10 text-sm text-black/70 dark:text-white/70">
+					<Icon name="material-symbols:edit-note-rounded" class="text-[1.25rem] text-[var(--primary)]"></Icon>
+					<span>已记录 {outline.recordedSections} 道</span>
+				</div>
+				<a
+					href={url("/learn/")}
+					class="flex items-center gap-2 px-3 h-9 rounded-lg bg-black/5 dark:bg-white/10 text-sm text-black/70 dark:text-white/70 hover:text-[var(--primary)] transition"
+				>
+					<Icon name="material-symbols:arrow-back-rounded" class="text-[1.25rem] text-[var(--primary)]"></Icon>
+					<span>返回学习目录</span>
+				</a>
+			</div>
+
+			<!-- progress -->
+			<div class="onload-animation mb-6">
+				<div class="h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden max-w-md">
+					<div
+						class="h-full rounded-full bg-[var(--primary)] transition-all"
+						style={`width: ${progress}%`}
+					/>
+				</div>
+				<div class="text-xs text-black/35 dark:text-white/35 mt-1.5">
+					刷题进度 {outline.recordedSections} / {sectionCount}（{progress}%）
+				</div>
+			</div>
+
+			<LearnOutline outline={outline} />
+		</div>
+	</div>
+</MainGridLayout>

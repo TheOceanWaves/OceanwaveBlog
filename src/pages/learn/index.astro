@@ -1,17 +1,16 @@
 ---
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { getLearnOutline } from "@utils/content-utils";
-import { getPostUrlBySlug } from "@utils/url-utils";
+import { getLearnModuleSummaries } from "@utils/content-utils";
+import { getPostUrlBySlug, url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
 
-const outline = await getLearnOutline();
-
+const summaries = await getLearnModuleSummaries(5);
 const formatDate = (date: Date) => date.toISOString().substring(0, 10);
 ---
 
 <MainGridLayout
-	title="Python 学习笔记"
-	description="按 Python 学习章节整理的问答知识库"
+	title="Learn"
+	description="按模块整理的学习目录：Python 知识点问答与力扣 Hot 100 刷题记录"
 >
 	<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
 		<div id="learn-container" class="card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full">
@@ -27,104 +26,112 @@ const formatDate = (date: Date) => date.toISOString().substring(0, 10);
 					md:before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
 					before:absolute before:top-[0.75rem] before:left-[-1.125rem]
 				">
-					Python 学习笔记
+					学习目录
 				</div>
 			</div>
 
 			<!-- intro -->
-			<div class="onload-animation text-75 mb-5">
-				按 Python 通用的学习章节整理的问答知识库：每一节都是一个知识点，
-				每条记录都是一次提问与解答。目录同时是一份完整的学习路线图，
-				尚未收录的小节会标注「待记录」。
+			<div class="onload-animation text-75 mb-6">
+				这里按模块收纳我的学习记录，每个模块都是一份独立的目录：章节 → 小节 → 条目。
+				尚未写入记录的小节会标注「待记录」，目录本身就是一张学习路线图。
 			</div>
 
-			<!-- stats -->
-			<div class="onload-animation flex flex-wrap gap-3 mb-6">
-				<div class="flex items-center gap-2 px-3 h-9 rounded-lg bg-black/5 dark:bg-white/10 text-sm text-black/70 dark:text-white/70">
-					<Icon name="material-symbols:menu-book-rounded" class="text-[1.25rem] text-[var(--primary)]"></Icon>
-					<span>{outline.chapters.length} 个章节</span>
-				</div>
-				<div class="flex items-center gap-2 px-3 h-9 rounded-lg bg-black/5 dark:bg-white/10 text-sm text-black/70 dark:text-white/70">
-					<Icon name="material-symbols:folder-open-rounded" class="text-[1.25rem] text-[var(--primary)]"></Icon>
-					<span>{outline.recordedSections} 个小节已有记录</span>
-				</div>
-				<div class="flex items-center gap-2 px-3 h-9 rounded-lg bg-black/5 dark:bg-white/10 text-sm text-black/70 dark:text-white/70">
-					<Icon name="material-symbols:help-rounded" class="text-[1.25rem] text-[var(--primary)]"></Icon>
-					<span>已收录 {outline.totalEntries} 条问答</span>
-				</div>
-			</div>
-
-			<!-- chapters -->
-			<div data-pagefind-body class="flex flex-col gap-6">
-			{
-				outline.chapters.map((chapter) => {
-					const chapterCount = chapter.sections.reduce(
-						(sum, section) => sum + section.entries.length,
-						0,
-					);
-					return (
-						<section class="mb-6 last:mb-0">
-							<div class="flex items-baseline gap-3 mb-3">
-								<span class="font-mono text-sm font-bold text-[var(--primary)]">
-									{chapter.id}
-								</span>
-								<h2 class="font-bold text-xl text-black/90 dark:text-white/90 m-0">
-									{chapter.title}
-								</h2>
-								<span class="text-sm text-black/30 dark:text-white/30 shrink-0">
-									{chapterCount} 条
-								</span>
-							</div>
-
-							<div class="flex flex-col gap-2">
-								{chapter.sections.map((section) => (
-									<div class="rounded-xl bg-black/[0.03] dark:bg-white/[0.05] px-4 py-3">
-										<div class="flex items-baseline gap-2 mb-1">
-											<span class="font-mono text-xs font-bold text-[var(--primary)]">
-												{section.id}
-											</span>
-											<span class="font-bold text-black/85 dark:text-white/85">
-												{section.title}
-											</span>
-											{section.entries.length === 0 ? (
-												<span class="text-xs text-black/30 dark:text-white/30">
-													待记录
-												</span>
-											) : (
-												<span class="text-xs text-black/30 dark:text-white/30">
-													{section.entries.length} 条
-												</span>
-											)}
+			<!-- module cards -->
+			<div class="flex flex-col gap-6">
+				{
+					summaries.map((learnModule) => {
+						const progress =
+							learnModule.sectionCount === 0
+								? 0
+								: Math.round(
+										(learnModule.recordedSections / learnModule.sectionCount) * 100,
+									);
+						return (
+							<div
+								data-pagefind-body
+								class="rounded-2xl bg-black/[0.03] dark:bg-white/[0.05] p-5 md:p-6"
+							>
+								<div class="flex items-start justify-between gap-4 mb-2 flex-wrap">
+									<div>
+										<a
+											href={url(learnModule.path)}
+											class="font-bold text-2xl text-black/90 dark:text-white/90 hover:text-[var(--primary)] transition"
+										>
+											{learnModule.title}
+										</a>
+										<div class="text-sm text-black/40 dark:text-white/40 mt-1">
+											{learnModule.subtitle}
 										</div>
-
-										{section.entries.length > 0 && (
-											<ul class="list-none m-0 p-0 flex flex-col gap-1 mt-2">
-												{section.entries.map((entry) => (
-													<li class="flex items-baseline gap-2">
-														<Icon
-															name="material-symbols:subdirectory-arrow-right-rounded"
-															class="text-[1rem] text-black/30 dark:text-white/30 shrink-0"
-														></Icon>
-														<a
-															href={getPostUrlBySlug(entry.slug)}
-															class="text-[var(--primary)] hover:underline underline-offset-4 transition"
-														>
-															{entry.title}
-														</a>
-														<span class="text-xs text-black/25 dark:text-white/25 shrink-0 ml-auto">
-															{formatDate(entry.published)}
-														</span>
-													</li>
-												))}
-											</ul>
-										)}
 									</div>
-								))}
+									<a
+										href={url(learnModule.path)}
+										class="btn-regular rounded-lg h-9 px-4 font-bold text-sm shrink-0 inline-flex items-center gap-2"
+									>
+										进入
+										<Icon
+											name="material-symbols:chevron-right-rounded"
+											class="text-[1.2rem] text-[var(--primary)]"
+										/>
+									</a>
+								</div>
+
+								<div class="text-75 text-sm mb-4 leading-relaxed">
+									{learnModule.intro}
+								</div>
+
+								<!-- stats -->
+								<div class="flex flex-wrap gap-2 mb-3">
+									<span class="px-3 h-8 rounded-lg bg-black/5 dark:bg-white/10 text-sm text-black/70 dark:text-white/70 inline-flex items-center">
+										{learnModule.chapterCount} 个章节
+									</span>
+									<span class="px-3 h-8 rounded-lg bg-black/5 dark:bg-white/10 text-sm text-black/70 dark:text-white/70 inline-flex items-center">
+										{learnModule.sectionCount} 个小节
+									</span>
+									<span class="px-3 h-8 rounded-lg bg-black/5 dark:bg-white/10 text-sm text-black/70 dark:text-white/70 inline-flex items-center">
+										已收录 {learnModule.totalEntries} 条
+									</span>
+								</div>
+
+								<!-- progress -->
+								<div class="mb-4">
+									<div class="h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+										<div
+											class="h-full rounded-full bg-[var(--primary)] transition-all"
+											style={`width: ${progress}%`}
+										/>
+									</div>
+									<div class="text-xs text-black/35 dark:text-white/35 mt-1.5">
+										已记录 {learnModule.recordedSections} / {learnModule.sectionCount} 个小节
+										（{progress}%）
+									</div>
+								</div>
+
+								{/* recent entries */}
+								{learnModule.recent.length > 0 && (
+									<ul class="list-none m-0 p-0 flex flex-col gap-1.5">
+										{learnModule.recent.map((entry) => (
+											<li class="flex items-baseline gap-2">
+												<Icon
+													name="material-symbols:subdirectory-arrow-right-rounded"
+													class="text-[1rem] text-black/30 dark:text-white/30 shrink-0"
+												/>
+												<a
+													href={getPostUrlBySlug(entry.slug)}
+													class="text-[var(--primary)] hover:underline underline-offset-4 transition"
+												>
+													{entry.title}
+												</a>
+												<span class="text-xs text-black/25 dark:text-white/25 shrink-0 ml-auto">
+													{formatDate(entry.published)}
+												</span>
+											</li>
+										))}
+									</ul>
+								)}
 							</div>
-						</section>
-					);
-				})
-			}
+						);
+					})
+				}
 			</div>
 		</div>
 	</div>
