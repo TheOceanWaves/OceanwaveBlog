@@ -1,6 +1,6 @@
 ---
 title: 'print(type(age)) 的作用是什么'
-published: 2026-11-30
+published: 2026-11-30T15:58:18
 description: "type() 返回对象的类型，打印出来用于校验 int(input()) 这样的类型转换是否真的成功了。"
 image: ''
 tags: ["类型检查", "type", "input", "类型转换"]

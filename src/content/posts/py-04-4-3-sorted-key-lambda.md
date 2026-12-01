@@ -1,6 +1,6 @@
 ---
 title: "介绍这段代码以及 sorted() 函数"
-published: 2026-12-01
+published: 2026-12-01T15:58:22
 description: "sorted() 的 key 与 reverse 参数、稳定排序的含义，以及它和 list.sort() 的区别。"
 image: ''
 tags: ["sorted", "排序", "key", "lambda"]

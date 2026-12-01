@@ -1,6 +1,6 @@
 ---
 title: "什么是哈希表"
-published: 2026-12-01
+published: 2026-12-01T19:11:18
 description: "哈希表通过哈希函数把 key 映射到数组下标，用期望 O(1) 的时间完成查找；它是 Python 里 dict 与 set 背后的核心机制。"
 image: ''
 tags: ["哈希表", "哈希", "字典", "dict"]

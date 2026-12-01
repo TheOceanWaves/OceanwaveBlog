@@ -17,10 +17,17 @@ async function getRawSortedPosts() {
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
 
+	// Newest first. The comparator has to be consistent: the old version
+	// returned 1 for equal dates instead of 0, which left the order of
+	// same-timestamp entries undefined — that is why entries published on the
+	// same day showed up in a random order on the home page and in the
+	// archive. Equal timestamps now fall back to the slug, so the order is
+	// stable and reproducible.
 	const sorted = allBlogPosts.sort((a, b) => {
-		const dateA = new Date(a.data.published);
-		const dateB = new Date(b.data.published);
-		return dateA > dateB ? -1 : 1;
+		const timeA = new Date(a.data.published).getTime();
+		const timeB = new Date(b.data.published).getTime();
+		if (timeA !== timeB) return timeB - timeA;
+		return a.slug.localeCompare(b.slug);
 	});
 	return sorted;
 }

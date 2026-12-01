@@ -1,6 +1,6 @@
 ---
 title: "append 是什么，还有哪些同类型方法"
-published: 2026-12-01
+published: 2026-12-01T15:58:23
 description: "append 是列表的末尾添加方法，配套还有 insert/extend/remove/pop 等一整组修改类方法，且它们一律返回 None。"
 image: ''
 tags: ["append", "列表", "list"]

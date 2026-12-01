@@ -1,6 +1,6 @@
 ---
 title: "类方法里的 self 是什么？"
-published: 2026-12-01
+published: 2026-12-01T17:47:54
 description: "self 从哪来、为什么第一个参数是它、调用时为什么不用传，以及力扣为什么必须写 class Solution。"
 image: ''
 tags: ["self", "类", "方法", "绑定"]

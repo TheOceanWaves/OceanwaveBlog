@@ -1,6 +1,6 @@
 ---
 title: 'print(2025, "03", 18, sep=".") 为什么中间这个要加引号'
-published: 2026-11-30
+published: 2026-11-30T15:58:21
 description: "03 前面带前导零，写成数字字面量在 Python 3 会直接报语法错误，加引号才是字符串。"
 image: ''
 tags: ["print", "字符串", "字面量"]

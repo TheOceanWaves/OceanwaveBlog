@@ -1,6 +1,6 @@
 ---
 title: "分析这段 try/except/else/finally 代码"
-published: 2026-12-01
+published: 2026-12-01T15:58:25
 description: "try/except/else/finally 四个子句的分工，as e 拿到什么，以及三处值得改进的地方。"
 image: ''
 tags: ["异常处理", "try", "except", "finally"]

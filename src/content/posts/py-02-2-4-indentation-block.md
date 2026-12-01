@@ -1,6 +1,6 @@
 ---
 title: "为什么这两个 print 一个要缩进一个不要"
-published: 2026-11-30
+published: 2026-11-30T15:58:19
 description: "缩进在 Python 里是语法，用来表示语句属于哪个代码块；顶格的 print 在循环外，只执行一次。"
 image: ''
 tags: ["缩进", "代码块", "for"]

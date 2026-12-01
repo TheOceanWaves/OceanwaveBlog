@@ -1,6 +1,6 @@
 ---
 title: "-> 是什么意思？Python 函数返回类型注解详解"
-published: 2026-12-01
+published: 2026-12-01T17:47:53
 description: "从 def 签名到 -> 返回值注解，看懂 List[int] 这类标注到底做了什么、为什么运行时不报错、以及什么时候该用。"
 image: ''
 tags: ["类型注解", "返回值", "typing", "List"]

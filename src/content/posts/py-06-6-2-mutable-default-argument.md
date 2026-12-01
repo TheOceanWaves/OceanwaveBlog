@@ -1,6 +1,6 @@
 ---
 title: "Python 的函数为什么不能把可变对象（list / dict）当默认参数值？"
-published: 2026-12-01
+published: 2026-12-01T18:17:47
 description: "默认参数在函数定义时只求值一次，list/dict 这类可变对象会被所有调用共享并累积污染；正确做法是用 None 作哨兵、在函数体内新建对象。"
 image: ''
 tags: ["知识点", "Python", "函数", "默认参数", "可变对象"]

@@ -1,6 +1,6 @@
 ---
 title: "为什么只会显示第一到第四行，第五行要怎么显示"
-published: 2026-11-30
+published: 2026-11-30T15:58:20
 description: "range 的第二个参数是右端不含的开区间，写 range(1, 5) 只产出 1~4，要含 5 就写 range(1, 6)。"
 image: ''
 tags: ["range", "循环", "差一错误"]

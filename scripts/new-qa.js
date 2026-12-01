@@ -26,11 +26,18 @@ import path from "path";
 const FILE_PREFIX = { python: "py", leetcode: "lc" };
 
 function getDate() {
-	const today = new Date();
-	const year = today.getFullYear();
-	const month = String(today.getMonth() + 1).padStart(2, "0");
-	const day = String(today.getDate()).padStart(2, "0");
-	return `${year}-${month}-${day}`;
+	// Keep the local wall-clock date AND time. Written without a timezone
+	// offset, YAML reads it as UTC, so the date rendered on the site stays the
+	// local date, while the time part gives every entry a unique timestamp —
+	// otherwise entries published on the same day have no defined order.
+	const now = new Date();
+	const year = now.getFullYear();
+	const month = String(now.getMonth() + 1).padStart(2, "0");
+	const day = String(now.getDate()).padStart(2, "0");
+	const hours = String(now.getHours()).padStart(2, "0");
+	const minutes = String(now.getMinutes()).padStart(2, "0");
+	const seconds = String(now.getSeconds()).padStart(2, "0");
+	return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
 }
 
 function parseArgs(argv) {

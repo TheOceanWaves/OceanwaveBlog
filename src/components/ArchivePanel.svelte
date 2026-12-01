@@ -9,11 +9,6 @@ export let tags: string[] = [];
 export let categories: string[] = [];
 export let sortedPosts: Post[] = [];
 
-const params = new URLSearchParams(window.location.search);
-tags = params.has("tag") ? params.getAll("tag") : [];
-categories = params.has("category") ? params.getAll("category") : [];
-const uncategorized = params.get("uncategorized");
-
 interface Post {
 	slug: string;
 	data: {
@@ -29,11 +24,14 @@ interface Group {
 	posts: Post[];
 }
 
+let uncategorized = false;
 let groups: Group[] = [];
 
 function formatDate(date: Date) {
-	const month = (date.getMonth() + 1).toString().padStart(2, "0");
-	const day = date.getDate().toString().padStart(2, "0");
+	// UTC on purpose: the article page and the learn pages render the date
+	// through toISOString(), so the archive must show the very same day.
+	const month = (date.getUTCMonth() + 1).toString().padStart(2, "0");
+	const day = date.getUTCDate().toString().padStart(2, "0");
 	return `${month}-${day}`;
 }
 
@@ -41,30 +39,44 @@ function formatTag(tagList: string[]) {
 	return tagList.map((t) => `#${t}`).join(" ");
 }
 
-onMount(async () => {
-	let filteredPosts: Post[] = sortedPosts;
+/**
+ * Group the posts by year and apply the active filters.
+ *
+ * The grouping runs while rendering, so the archive list is part of the
+ * server rendered HTML and the page is never blank on first paint. The
+ * filters come from the query string, which a static build cannot know, so
+ * they are read on the client in onMount.
+ */
+function buildGroups(
+	posts: Post[],
+	activeTags: string[],
+	activeCategories: string[],
+	onlyUncategorized: boolean,
+): Group[] {
+	let filteredPosts: Post[] = posts;
 
-	if (tags.length > 0) {
+	if (activeTags.length > 0) {
 		filteredPosts = filteredPosts.filter(
 			(post) =>
 				Array.isArray(post.data.tags) &&
-				post.data.tags.some((tag) => tags.includes(tag)),
+				post.data.tags.some((tag) => activeTags.includes(tag)),
 		);
 	}
 
-	if (categories.length > 0) {
+	if (activeCategories.length > 0) {
 		filteredPosts = filteredPosts.filter(
-			(post) => post.data.category && categories.includes(post.data.category),
+			(post) =>
+				post.data.category && activeCategories.includes(post.data.category),
 		);
 	}
 
-	if (uncategorized) {
+	if (onlyUncategorized) {
 		filteredPosts = filteredPosts.filter((post) => !post.data.category);
 	}
 
 	const grouped = filteredPosts.reduce(
 		(acc, post) => {
-			const year = post.data.published.getFullYear();
+			const year = post.data.published.getUTCFullYear();
 			if (!acc[year]) {
 				acc[year] = [];
 			}
@@ -81,7 +93,18 @@ onMount(async () => {
 
 	groupedPostsArray.sort((a, b) => b.year - a.year);
 
-	groups = groupedPostsArray;
+	return groupedPostsArray;
+}
+
+// The dependencies are passed explicitly on purpose: a reactive statement only
+// tracks the variables it references, not the ones a helper function uses.
+$: groups = buildGroups(sortedPosts, tags, categories, uncategorized);
+
+onMount(() => {
+	const params = new URLSearchParams(window.location.search);
+	tags = params.has("tag") ? params.getAll("tag") : [];
+	categories = params.has("category") ? params.getAll("category") : [];
+	uncategorized = params.has("uncategorized");
 });
 </script>
 

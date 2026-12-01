@@ -1,6 +1,6 @@
 ---
 title: "列表推导式：怎么用一行替代循环加 append"
-published: 2026-12-01
+published: 2026-12-01T15:58:24
 description: "这就是列表推导式：一行表达「把一段循环的结果收集起来」的意图，比循环加 append 快约 10~20%。"
 image: ''
 tags: ["列表推导式", "append", "循环"]
