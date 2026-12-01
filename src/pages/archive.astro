@@ -9,6 +9,7 @@ const sortedPostsList = await getSortedPostsList();
 ---
 
 <MainGridLayout title={i18n(I18nKey.archive)}>
+    <!-- @ts-ignore Astro 的 client:only 指令与 Svelte 组件的 props 类型不兼容（上游类型缺陷，运行时无影响） -->
     <ArchivePanel sortedPosts={sortedPostsList} client:only="svelte"></ArchivePanel>
 </MainGridLayout>
 
