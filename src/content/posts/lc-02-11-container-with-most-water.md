@@ -157,6 +157,78 @@ class Solution:
 
 这是**双指针**的典型开局：一个从左端，一个从右端，向中间收缩。
 
+但为什么是 `len(height) - 1` 而不是 `len(height)`？这里有个必须记住的差一：
+
+> **`len(seq)` 是「有几个」，`len(seq) - 1` 才是「最后一个在哪」。**
+
+下标从 **0** 开始，所以长度 9 的列表，最大下标是 8：
+
+```python
+>>> h = [1, 8, 6, 2, 5, 4, 8, 3, 7]
+>>> len(h)
+9
+>>> h[len(h) - 1]
+7          # 最后一个元素
+>>> h[len(h)]
+IndexError: list index out of range
+```
+
+### 越界不会在初始化处报错
+
+写 `right = len(height)` 的话，**这一行本身不会报错**——`right = 9` 只是个整数赋值。它要等到进入循环、访问 `height[right]` 才炸：
+
+```text
+right = len(height)   ->  9     这一行不报错
+while left < right    ->  0 < 9 成立
+area = ... height[right]  ->  IndexError!
+```
+
+所以这类错误的表象是「跑起来第一轮就 IndexError」，而不是「初始化就出错」，排查时容易误以为是别的地方写错了。
+
+### 那能不能用 `right = -1`？
+
+负下标确实能拿到最后一个元素：
+
+```python
+>>> h[-1]
+7
+```
+
+但 `-1` 是「从末尾数第 1 个」，不是「位置」——**指针要做 `right -= 1` 移动，一旦从 `-1` 出发就会走到 `-2`、`-3`，语义完全变了**：
+
+```text
+right= -1 -> height[right] = 7
+right= -2 -> height[right] = 3
+right= -3 -> height[right] = 8
+```
+
+移动的指针必须用**真实下标**，所以只能是 `len(height) - 1`。
+
+### 一个容易混的对照：切片允许右端等于 `len`
+
+同样的 `len`，在切片里却是合法的：
+
+```python
+>>> h[6:]        # [8, 3, 7]   右端 9 == len(9)，完全合法
+>>> h[2:5]       # [6, 2, 5]   取下标 2, 3, 4
+>>> h[9]
+IndexError: list index out of range
+```
+
+原因是**切片的右端是「到此为止」的边界，不实际访问那个位置**；而单点下标会真的去访问。
+
+字符串同理：
+
+```python
+>>> s = "hello"
+>>> s[len(s) - 1]
+'o'
+>>> s[len(s)]
+IndexError: string index out of range
+```
+
+**规则总结**：单点下标用 `len - 1`，切片右端可以用 `len`。
+
 ### `while left < right` —— 为什么是 `<` 不是 `<=`
 
 `left == right` 时两根线是同一根，宽度为 0，面积为 0，不可能更优。所以用 `<`。
