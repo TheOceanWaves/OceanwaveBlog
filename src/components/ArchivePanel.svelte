@@ -16,12 +16,33 @@ interface Post {
 		tags: string[];
 		category?: string | null;
 		published: Date;
+		module?: string;
 	};
+}
+
+interface ModuleCount {
+	id: string;
+	label: string;
+	count: number;
 }
 
 interface Group {
 	year: number;
 	posts: Post[];
+	moduleCounts: ModuleCount[];
+}
+
+// Module display names. Deliberately kept local instead of importing the
+// curriculum: that file holds the full 17-chapter outline and would bloat the
+// client bundle of this hydrated component.
+const MODULE_ORDER = ["python", "leetcode"];
+const MODULE_LABELS: Record<string, string> = {
+	python: "Python",
+	leetcode: "LeetCode",
+};
+
+function moduleLabel(id: string): string {
+	return MODULE_LABELS[id] ?? id;
 }
 
 let uncategorized = false;
@@ -91,6 +112,24 @@ function buildGroups(
 		posts: grouped[Number.parseInt(yearStr, 10)],
 	}));
 
+	// Per-module breakdown of each year group, so the header can say how many
+	// entries belong to Python and how many to LeetCode.
+	for (const group of groupedPostsArray) {
+		const tally = group.posts.reduce<Record<string, number>>((acc, post) => {
+			const id = post.data.module ?? "python";
+			acc[id] = (acc[id] ?? 0) + 1;
+			return acc;
+		}, {});
+		group.moduleCounts = Object.entries(tally)
+			.map(([id, count]) => ({ id, label: moduleLabel(id), count }))
+			.sort((a, b) => {
+				const ia = MODULE_ORDER.indexOf(a.id);
+				const ib = MODULE_ORDER.indexOf(b.id);
+				if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+				return a.id.localeCompare(b.id);
+			});
+	}
+
 	groupedPostsArray.sort((a, b) => b.year - a.year);
 
 	return groupedPostsArray;
@@ -123,6 +162,11 @@ onMount(() => {
                 </div>
                 <div class="w-[70%] md:w-[80%] transition text-left text-50">
                     {group.posts.length} {i18n(group.posts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}
+                    {#if group.moduleCounts.length > 1}
+                        <span class="text-75">
+                            · {group.moduleCounts.map((m) => `${m.label} ${m.count}`).join(" / ")}
+                        </span>
+                    {/if}
                 </div>
             </div>
 
@@ -130,7 +174,7 @@ onMount(() => {
                 <a
                         href={getPostUrlBySlug(post.slug)}
                         aria-label={post.data.title}
-                        class="group btn-plain !block h-10 w-full rounded-lg hover:text-[initial]"
+                        class="group entry-row btn-plain !block h-10 w-full rounded-lg hover:text-[initial] {post.data.module === 'leetcode' ? 'entry-leetcode' : ''}"
                 >
                     <div class="flex flex-row justify-start items-center h-full">
                         <!-- date -->
@@ -141,7 +185,7 @@ onMount(() => {
                         <!-- dot and line -->
                         <div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center">
                             <div
-                                    class="transition-all mx-auto w-1 h-1 rounded group-hover:h-5
+                                    class="timeline-dot transition-all mx-auto w-1 h-1 rounded group-hover:h-5
                        bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-[var(--primary)]
                        outline outline-4 z-50
                        outline-[var(--card-bg)]
@@ -172,3 +216,20 @@ onMount(() => {
         </div>
     {/each}
 </div>
+
+<style>
+    /* LeetCode 条目用琥珀色带标出。双类选择器是必须的：.btn-plain 及其 :hover
+       规则的特异性高于单个类，而 .entry-row.entry-leetcode:hover 能稳定压住它。 */
+    .entry-row.entry-leetcode {
+        background-color: var(--leetcode-bg);
+    }
+    .entry-row.entry-leetcode:hover {
+        background-color: var(--leetcode-bg-hover);
+    }
+    /* 圆点原本用 --card-bg（白色）在虚线里挖空，暖色带上必须同步换成暖色，
+       否则会浮出一圈白边。 */
+    .entry-row.entry-leetcode .timeline-dot {
+        background-color: var(--leetcode-accent);
+        outline-color: var(--leetcode-bg);
+    }
+</style>

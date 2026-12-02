@@ -38,14 +38,18 @@ const className = Astro.props.class;
 
 const hasCover = image !== undefined && image !== null && image !== "";
 
+// LeetCode 条目用一套专属底色与 Python 条目区分开。
+// module 来自条目前置元数据（src/content/config.ts），首页不需要额外的数据管道。
+const isLeetCode = entry.data.module === "leetcode";
+
 const coverWidth = "28%";
 
 const { remarkPluginFrontmatter } = await entry.render();
 ---
-<div class:list={["card-base flex flex-col-reverse md:flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative", className]} style={style}>
+<div class:list={["card-base flex flex-col-reverse md:flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative", { "entry-leetcode": isLeetCode }, className]} style={style}>
     <div class:list={["pl-6 md:pl-9 pr-6 md:pr-2 pt-6 md:pt-7 pb-6 relative", {"w-full md:w-[calc(100%_-_52px_-_12px)]": !hasCover, "w-full md:w-[calc(100%_-_var(--coverWidth)_-_12px)]": hasCover}]}>
         <a href={url}
-           class="transition group w-full block font-bold mb-3 text-3xl text-90
+           class="transition group post-title w-full block font-bold mb-3 text-3xl text-90
         hover:text-[var(--primary)] dark:hover:text-[var(--primary)]
         active:text-[var(--title-active)] dark:active:text-[var(--title-active)]
         before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
@@ -107,4 +111,16 @@ const { remarkPluginFrontmatter } = await entry.render();
 <div class="transition border-t-[1px] border-dashed mx-6 border-black/10 dark:border-white/[0.15] last:border-t-0 md:hidden"></div>
 
 <style define:vars={{coverWidth}}>
+</style>
+
+<style>
+    /* LeetCode 卡片：整张卡换成琥珀底色，标题竖条也跟着换色。
+       这里必须用双类选择器（.card-base.entry-leetcode）：构建产物里 Tailwind 的
+       utilities 排在 main.css 的 .card-base 之前，单靠一个工具类压不住它。 */
+    .card-base.entry-leetcode {
+        background-color: var(--leetcode-bg);
+    }
+    .card-base.entry-leetcode .post-title::before {
+        background-color: var(--leetcode-accent);
+    }
 </style>
