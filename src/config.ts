@@ -58,7 +58,7 @@ export const navBarConfig: NavBarConfig = {
 
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/avatar.jpg", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
-	name: "谌锋",
+	name: "Oceanwaves",
 	bio: "电子与通信工程（人工智能方向）· 清华深研院",
 	links: [
 		{
