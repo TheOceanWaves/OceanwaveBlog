@@ -947,6 +947,8 @@ if "apple" in fruit_set:      # fruit_set = set(fruit_list)
 ## 相关条目
 
 - [5.1 列表 list](../py-05-5-1-list-append-and-friends/) —— 与 `dict` 对照的线性结构，查找 O(n)
+- [5.4 集合 set](../py-05-5-4-set-basics/) —— `dict` 的「只有键」形态：去重规则、可哈希要求、集合运算
 - [5.5 列表推导式](../py-05-5-5-list-comprehension/) —— `list(dict.fromkeys(...))` 等去重技巧的常见搭档
 - [力扣 · 哈希 · 1. 两数之和](../lc-01-1-two-sum/) —— 哈希表 O(n) 解法的经典题
+- [力扣 · 哈希 · 128. 最长连续序列](../lc-01-128-longest-consecutive-sequence/) —— `set` 的成员唯一性如何换来摊还 O(n)
 </content>

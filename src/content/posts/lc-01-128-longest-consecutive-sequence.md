@@ -457,6 +457,7 @@ Python 3.9+ 可以直接写 `list[int]`。
 - [1. 两数之和](../lc-01-1-two-sum/) —— 同章上一题：哈希表的「一对一」用法，本题的「判定次数恰好 2n」与它是同一个摊还思路
 - [49. 字母异位词分组](../lc-01-49-group-anagrams/) —— 同章上一题：哈希表的「一对多」用法，与本题的「只从起点出发」正好构成两种骨架
 - [什么是哈希表？](../py-05-5-3-hash-table/) —— `dict` / `set` 的底层机制：为什么查键是均摊 O(1)，键为什么必须可哈希
+- [set() 是什么？集合的去重、运算与那些容易踩的坑](../py-05-5-4-set-basics/) —— `set` 的成员唯一性（本题摊还 O(n) 的前提）、去重规则与集合运算
 - [append 是什么，还有哪些同类型方法](../py-05-5-1-list-append-and-friends/) —— `set` 与 `list` 的方法差异，以及为什么 `set` 没有 `append`（这题里 `st` 是只读的）
 - [for 循环、enumerate 与 range](../py-03-3-2-for-enumerate-range/) —— `for x in st:` 遍历集合时拿到的是元素本身，不是下标
 - [defaultdict() 是什么？collections 里的默认字典](../py-09-9-4-defaultdict/) —— 另一个哈希集合家族成员，本题用不到但常被误用
