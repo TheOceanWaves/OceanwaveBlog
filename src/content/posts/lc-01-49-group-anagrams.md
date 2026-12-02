@@ -543,6 +543,7 @@ def count_sig(s):
 ## 相关知识点
 
 - [1. 两数之和](../lc-01-1-two-sum/) —— 同章上一题：哈希表的「一对一」用法，与这里的「一对多」分桶对照
+- [什么时候用 {}、[]、()？三种括号各自的角色](../py-02-2-5-bracket-roles/) —— 本篇 `d[sorted_s] = []` 与 `list(d.values())` 两处括号的含义
 - [什么是哈希表？](../py-05-5-3-hash-table/) —— `dict` 底层机制、键为什么必须可哈希、`in` 为什么是 O(1)
 - [append 是什么，还有哪些同类型方法](../py-05-5-1-list-append-and-friends/) —— `append` 等 list 方法，以及 list 与 dict 的结构差异
 - [介绍这段代码以及 sorted() 函数](../py-04-4-3-sorted-key-lambda/) —— `sorted()` 的用法与 `key` 参数

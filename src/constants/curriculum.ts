@@ -38,6 +38,7 @@ export const pythonModule: LearnModule = {
 				{ id: "2.2", title: "数据类型与类型转换" },
 				{ id: "2.3", title: "运算符与表达式" },
 				{ id: "2.4", title: "代码块与缩进" },
+				{ id: "2.5", title: "括号记号与下标访问" },
 			],
 		},
 		{
