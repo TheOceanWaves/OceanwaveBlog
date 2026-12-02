@@ -154,3 +154,4 @@ else:
 
 - [1. 两数之和](../lc-01-1-two-sum/) —— 这套写法在真实题目里的完整应用
 - [range 与循环控制](../py-03-3-4-range-exclusive/) —— `range` 的更多细节与 `break` / `continue` / `else`
+- [while 循环是怎么判断该不该退出的？前置判定语义与退出状态](../py-03-3-3-while-loop-semantics/) —— 与 `for` 对照：`while` 是前置判定，退出必然意味着条件为假

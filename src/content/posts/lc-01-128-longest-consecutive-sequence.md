@@ -460,6 +460,7 @@ Python 3.9+ 可以直接写 `list[int]`。
 - [set() 是什么？集合的去重、运算与那些容易踩的坑](../py-05-5-4-set-basics/) —— `set` 的成员唯一性（本题摊还 O(n) 的前提）、去重规则与集合运算
 - [append 是什么，还有哪些同类型方法](../py-05-5-1-list-append-and-friends/) —— `set` 与 `list` 的方法差异，以及为什么 `set` 没有 `append`（这题里 `st` 是只读的）
 - [for 循环、enumerate 与 range](../py-03-3-2-for-enumerate-range/) —— `for x in st:` 遍历集合时拿到的是元素本身，不是下标
+- [while 循环是怎么判断该不该退出的？前置判定语义与退出状态](../py-03-3-3-while-loop-semantics/) —— 本文「`ans = max(ans, y - x)`」那一节的完整解释：为什么退出时 `y` 一定不在集合里，以及换个条件写法公式就要跟着改
 - [defaultdict() 是什么？collections 里的默认字典](../py-09-9-4-defaultdict/) —— 另一个哈希集合家族成员，本题用不到但常被误用
 
 ## 参考
