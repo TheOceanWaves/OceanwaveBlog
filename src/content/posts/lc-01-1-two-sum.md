@@ -321,6 +321,7 @@ def two_sum_wrong(nums, target):
 ## 相关知识点
 
 - [什么是哈希表？](../py-05-5-3-hash-table/) —— `dict` 背后的哈希机制，`in` 为什么是 O(1)
+- [128. 最长连续序列](../lc-01-128-longest-consecutive-sequence/) —— 同章另一题：`set` 的存在性判定如何摊还成 O(n)，以及为什么必须用哈希集合而不是直接用 list
 - [`->` 返回类型注解详解](../py-06-6-3-return-type-annotation/) —— `-> List[int]` 到底做了什么
 - [类方法里的 `self` 是什么？](../py-07-7-1-self-in-method/) —— `self` 从哪来、为什么不用传
 - [for 循环、enumerate 与 range 的组合用法](../py-03-3-2-for-enumerate-range/) —— 双层循环枚举下标对的写法

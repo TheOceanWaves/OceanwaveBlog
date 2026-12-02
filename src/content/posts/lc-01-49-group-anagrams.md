@@ -543,6 +543,7 @@ def count_sig(s):
 ## 相关知识点
 
 - [1. 两数之和](../lc-01-1-two-sum/) —— 同章上一题：哈希表的「一对一」用法，与这里的「一对多」分桶对照
+- [128. 最长连续序列](../lc-01-128-longest-consecutive-sequence/) —— 同章第三题：哈希集合做存在性判定，只从每条链的起点出发，判定次数恰好 2n；也讲清了为什么必须 `set(nums)` 而不是直接用 list
 - [什么时候用 {}、[]、()？三种括号各自的角色](../py-02-2-5-bracket-roles/) —— 本篇 `d[sorted_s] = []` 与 `list(d.values())` 两处括号的含义
 - [defaultdict() 是什么？collections 里的默认字典](../py-09-9-4-defaultdict/) —— 写法二的 `defaultdict(list)` 到底做了什么，以及它和手写三行、setdefault 的差别
 - [什么是哈希表？](../py-05-5-3-hash-table/) —— `dict` 底层机制、键为什么必须可哈希、`in` 为什么是 O(1)
