@@ -99,7 +99,7 @@ b = a.sort()          # b 是 None，a 已经被改成 [1, 2, 3]
 c = sorted(a)         # c 是新列表，a 不变
 ```
 
-`sort()` 和 `sorted()` 的完整对照——改谁、返回什么、谁能用、额外开多少内存、传参会不会改到调用方——见 [介绍这段代码以及 sorted() 函数](../py-04-4-3-sorted-key-lambda/)。
+`sort()` 和 `sorted()` 的完整对照——改谁、返回什么、谁能用、额外开多少内存、传参会不会改到调用方——见 [sorted(nums) 与 nums.sort() 的区别](../py-04-4-3-sorted-vs-sort/)。
 
 ## 其他类型里"类似"的方法
 
