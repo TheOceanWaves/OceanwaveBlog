@@ -450,6 +450,7 @@ n= 1000 解法一 38.94 ms | 解法二 38.00 ms
 - [什么是哈希表？](../py-05-5-3-hash-table/) —— 暴力解法里那个 `seen` 集合的底层机制
 - [while 循环是怎么判断该不该退出的？前置判定语义与退出状态](../py-03-3-3-while-loop-semantics/) —— `while j < k` 的终止条件，以及「break 与 continue 何时可用」的前置判定语义
 - [break 和 continue 有什么区别](../py-03-3-4-break-vs-continue/) —— 本题两处剪枝的判据：为什么一处用 `break`、另一处必须用 `continue`，写反了会漏解
+- [42. 接雨水](../lc-02-42-trapping-rain-water/) —— 同章：另一种双指针，它靠「左右最高墙的较小者」定每列水位，不排序、不剪枝
 
 ## 参考
 

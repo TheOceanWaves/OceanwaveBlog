@@ -334,6 +334,7 @@ while i < len(n):
 - [for 循环、enumerate 与 range 的组合用法](../py-03-3-2-for-enumerate-range/) —— `for` 的遍历语义与 `while` 的对照
 - [为什么只会显示第一到第四行，第五行要怎么显示](../py-03-3-4-range-exclusive/) —— `range` 的上界排除语义，循环次数的另一种来源
 - [break 和 continue 有什么区别](../py-03-3-4-break-vs-continue/) —— 同属 03 章：`break` 终止整个循环、`continue` 只跳当前一轮，以及剪枝里该选哪个的判据
+- [42. 接雨水](../lc-02-42-trapping-rain-water/) —— 双指针的经典应用：`while left < right` 是前置判定，退出时 `left`/`right` 的位置有明确含义
 - [128. 最长连续序列](../lc-01-128-longest-consecutive-sequence/) —— 「判定次数恰好 2n」的应用实例，链长公式的由来
 - [代码块与缩进：为什么这两个 print 一个要缩进一个不要](../py-02-2-4-indentation-block/) —— 循环体就是靠缩进划定的代码块
 - [set() 是什么？集合的去重、运算与那些容易踩的坑](../py-05-5-4-set-basics/) —— 上面例子里的 `st` 是集合；`in` 在 set 上是 O(1) 判定

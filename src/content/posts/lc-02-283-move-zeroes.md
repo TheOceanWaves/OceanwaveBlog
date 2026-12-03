@@ -497,6 +497,7 @@ def moveZeroes(head: "ListNode | None") -> "ListNode | None":
 - [1. 两数之和](../lc-01-1-two-sum/) —— 同站的哈希表解法对照，本题是「原地重排」类
 - [11. 盛最多水的容器](../lc-02-11-container-with-most-water/) —— 同章另一题：双指针从两端收缩，「移动较不利的那一侧」的贪心套路
 - [15. 三数之和](../lc-02-15-three-sum/) —— 同章：排序后用「固定一端 + 双指针夹逼」找定值，另配两处剪枝
+- [42. 接雨水](../lc-02-42-trapping-rain-water/) —— 同章：另一种双指针，用「左右最高墙的较小者」决定每列水位
 - [128. 最长连续序列](../lc-01-128-longest-consecutive-sequence/) —— 同样要求 O(n) 且用集合做存在性判定，与本题的指针技巧形成对照
 - [for 循环、enumerate 与 range 的组合用法](../py-03-3-2-for-enumerate-range/) —— 「遍历列表时修改它的坑」：迭代器按下标走，改长度会跳元素
 - [while 循环是怎么判断该不该退出的？前置判定语义与退出状态](../py-03-3-3-while-loop-semantics/) —— 循环的终止与退出状态语义，本题两个指针的推进都依赖它
