@@ -405,6 +405,7 @@ for s in strs:
 - [什么是哈希表？](../py-05-5-3-hash-table/) —— dict 底层机制、键为什么必须可哈希、`in` 为什么是 O(1)
 - [什么时候用 {}、[]、()？三种括号各自的角色](../py-02-2-5-bracket-roles/) —— `get` / `setdefault` / 下标读取三种取值的语义差别
 - [append 是什么，还有哪些同类型方法](../py-05-5-1-list-append-and-friends/) —— `append` 等 list 方法
+- [前缀与后缀分解：这一族数组辅助写法有哪些坑](../py-05-5-1-prefix-suffix-decomposition/) —— `itertools` 的另一半工具 `accumulate`：`accumulate(a, max)` 一行就是前缀最大值
 - [Python 的函数为什么不能把可变对象（list / dict）当默认参数值？](../py-06-6-2-mutable-default-argument/) —— 与「工厂返回同一个共享对象」是同一类错误
 
 ## 参考
