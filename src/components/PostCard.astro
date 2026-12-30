@@ -38,15 +38,16 @@ const className = Astro.props.class;
 
 const hasCover = image !== undefined && image !== null && image !== "";
 
-// LeetCode 条目用一套专属底色与 Python 条目区分开。
+// LeetCode 与 AI Agents 条目各用一套专属底色与 Python 条目区分开。
 // module 来自条目前置元数据（src/content/config.ts），首页不需要额外的数据管道。
 const isLeetCode = entry.data.module === "leetcode";
+const isAgents = entry.data.module === "agents";
 
 const coverWidth = "28%";
 
 const { remarkPluginFrontmatter } = await entry.render();
 ---
-<div class:list={["card-base flex flex-col-reverse md:flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative", { "entry-leetcode": isLeetCode }, className]} style={style}>
+<div class:list={["card-base flex flex-col-reverse md:flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative", { "entry-leetcode": isLeetCode, "entry-agents": isAgents }, className]} style={style}>
     <div class:list={["pl-6 md:pl-9 pr-6 md:pr-2 pt-6 md:pt-7 pb-6 relative", {"w-full md:w-[calc(100%_-_52px_-_12px)]": !hasCover, "w-full md:w-[calc(100%_-_var(--coverWidth)_-_12px)]": hasCover}]}>
         <a href={url}
            class="transition group post-title w-full block font-bold mb-3 text-3xl text-90
@@ -122,5 +123,12 @@ const { remarkPluginFrontmatter } = await entry.render();
     }
     .card-base.entry-leetcode .post-title::before {
         background-color: var(--leetcode-accent);
+    }
+    /* AI Agents 卡片：整张卡换成浅绿底色，标题竖条同步换色，规则与 LeetCode 同构。 */
+    .card-base.entry-agents {
+        background-color: var(--agents-bg);
+    }
+    .card-base.entry-agents .post-title::before {
+        background-color: var(--agents-accent);
     }
 </style>
