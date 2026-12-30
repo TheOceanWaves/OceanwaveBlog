@@ -35,10 +35,11 @@ interface Group {
 // Module display names. Deliberately kept local instead of importing the
 // curriculum: that file holds the full 17-chapter outline and would bloat the
 // client bundle of this hydrated component.
-const MODULE_ORDER = ["python", "leetcode"];
+const MODULE_ORDER = ["python", "leetcode", "agents"];
 const MODULE_LABELS: Record<string, string> = {
 	python: "Python",
 	leetcode: "LeetCode",
+	agents: "AI Agents",
 };
 
 function moduleLabel(id: string): string {

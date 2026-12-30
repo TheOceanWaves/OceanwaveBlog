@@ -69,6 +69,17 @@ const formatDate = (date: Date) => date.toISOString().substring(0, 10);
 									</span>
 								</div>
 
+								{section.subsections && section.subsections.length > 0 && (
+									<ul class="list-none m-0 p-0 mt-2 flex flex-col gap-1">
+										{section.subsections.map((sub) => (
+											<li class="flex items-baseline gap-2 text-xs text-black/45 dark:text-white/45">
+												<span class="font-mono shrink-0">{sub.id}</span>
+												<span>{sub.title}</span>
+											</li>
+										))}
+									</ul>
+								)}
+
 								{section.entries.length > 0 && (
 									<ul class="list-none m-0 p-0 flex flex-col gap-1 mt-2">
 										{section.entries.map((entry) => (

@@ -7,8 +7,11 @@
  *   node scripts/new-qa.js --module leetcode --chapter 01 --section 1 \
  *     --slug two-sum --title "1. 两数之和" --tags "哈希表,数组"
  *
+ *   node scripts/new-qa.js --module agents --chapter 02 --section 2.3 \
+ *     --slug kv-cache --title "KV Cache 的原理与约束" --tags "KV Cache,上下文"
+ *
  * Options:
- *   --module      学习模块，python 或 leetcode      (必填)
+ *   --module      学习模块，python / leetcode / agents  (必填)
  *   --chapter     章节 / 分类编号，如 02            (必填)
  *   --section     小节编号 / 题号，如 2.2           (必填)
  *   --slug        URL 短名，如 type-of-age          (必填)
@@ -23,7 +26,7 @@
 import fs from "fs";
 import path from "path";
 
-const FILE_PREFIX = { python: "py", leetcode: "lc" };
+const FILE_PREFIX = { python: "py", leetcode: "lc", agents: "ag" };
 
 function getDate() {
 	// Keep the local wall-clock date AND time. Written without a timezone

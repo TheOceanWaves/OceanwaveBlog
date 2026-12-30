@@ -4,6 +4,7 @@
  * 每个模块自带一份目录结构（模块 → 章节 → 小节）：
  * - python   —— Python 语言知识点问答，章节按通用学习路径划分
  * - leetcode —— 力扣 Hot 100，章节是官方分类、小节是题目（见 ./leetcode.ts）
+ * - agents   —— AI Agents 读书问答，章节是书里的章、小节是 x.y（见 ./agents.ts）
  *
  * 想调整目录结构，只改对应模块的文件即可；Learn 页与条目的归组会自动跟随。
  * 条目归属写在条目的 frontmatter 里（module / chapter / section），
@@ -11,6 +12,7 @@
  */
 
 import type { LearnModule } from "@/types/learn";
+import { agentsModule } from "./agents.ts";
 import { leetcodeModule } from "./leetcode.ts";
 
 export const pythonModule: LearnModule = {
@@ -130,7 +132,11 @@ export const pythonModule: LearnModule = {
 	],
 };
 
-export const modules: LearnModule[] = [pythonModule, leetcodeModule];
+export const modules: LearnModule[] = [
+	pythonModule,
+	leetcodeModule,
+	agentsModule,
+];
 
 export const getModule = (moduleId: string): LearnModule | undefined =>
 	modules.find((m) => m.id === moduleId);

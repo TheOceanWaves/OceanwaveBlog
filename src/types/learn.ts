@@ -4,10 +4,18 @@
  * 一个「模块」是一套独立的学习目录，例如：
  * - python   —— Python 语言知识点问答，按章节 / 小节组织
  * - leetcode —— 力扣 Hot 100 刷题记录，按分类 / 题目组织
+ * - agents   —— AI Agents 读书问答，按书里的章 / 节组织，第三级只作展示
  *
  * 目录结构统一为三层：模块 → 章节（chapter）→ 小节（section）→ 条目（entry）。
  * 条目本身存在 posts 内容集合里，通过 frontmatter 的 module / chapter / section 字段挂进来。
  */
+
+export type CurriculumSubsection = {
+	/** 第三级编号，如 "2.3.1" */
+	id: string;
+	/** 第三级标题 */
+	title: string;
+};
 
 export type CurriculumSection = {
 	/** 小节编号。Python 模块形如 "2.2"，LeetCode 模块是题号 */
@@ -18,6 +26,8 @@ export type CurriculumSection = {
 	meta?: string;
 	/** 可选外链，如力扣题目页 */
 	url?: string;
+	/** 第三级小节，仅作为路线图展示；不参与条目归属，也不产生 URL */
+	subsections?: CurriculumSubsection[];
 };
 
 export type CurriculumChapter = {
