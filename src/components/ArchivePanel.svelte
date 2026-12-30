@@ -46,6 +46,14 @@ function moduleLabel(id: string): string {
 	return MODULE_LABELS[id] ?? id;
 }
 
+// Each module gets its own row tint in the archive. Kept as one helper so the
+// markup stays a single expression and a new module only needs one line here.
+function entryClass(module?: string): string {
+	if (module === "leetcode") return "entry-leetcode";
+	if (module === "agents") return "entry-agents";
+	return "";
+}
+
 let uncategorized = false;
 let groups: Group[] = [];
 
@@ -175,7 +183,7 @@ onMount(() => {
                 <a
                         href={getPostUrlBySlug(post.slug)}
                         aria-label={post.data.title}
-                        class="group entry-row btn-plain !block h-10 w-full rounded-lg hover:text-[initial] {post.data.module === 'leetcode' ? 'entry-leetcode' : ''}"
+                        class="group entry-row btn-plain !block h-10 w-full rounded-lg hover:text-[initial] {entryClass(post.data.module)}"
                 >
                     <div class="flex flex-row justify-start items-center h-full">
                         <!-- date -->
@@ -232,5 +240,16 @@ onMount(() => {
     .entry-row.entry-leetcode .timeline-dot {
         background-color: var(--leetcode-accent);
         outline-color: var(--leetcode-bg);
+    }
+    /* AI Agents 条目用浅绿色带标出，规则与 LeetCode 完全同构。 */
+    .entry-row.entry-agents {
+        background-color: var(--agents-bg);
+    }
+    .entry-row.entry-agents:hover {
+        background-color: var(--agents-bg-hover);
+    }
+    .entry-row.entry-agents .timeline-dot {
+        background-color: var(--agents-accent);
+        outline-color: var(--agents-bg);
     }
 </style>
