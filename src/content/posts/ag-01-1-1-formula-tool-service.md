@@ -50,6 +50,10 @@ section: "1.1"
 
 官方文档的流程固定为 4 步。整理成表：
 
+![Formula 官方工具四步调用链路时序图](../../assets/images/formula-four-step-chain.svg)
+
+*四步调用链路时序图：① 取工具声明、② 让模型决策、③ 交出去执行、④ 回填再问；只有第 ③ 步在 Formula 侧执行。*
+
 | 步骤 | 谁在动 | HTTP 动作 | 产出 |
 | --- | --- | --- | --- |
 | 1 | 客户端 Harness | `GET /v1/formulas/{uri}/tools` | 工具声明（`uri` 形如 `moonshot/web-search:latest`） |
@@ -98,6 +102,10 @@ section: "1.1"
 书里原文：
 
 > 跟踪这个过程，可以看到三方分工。模型决定查询内容、调用参数及下一步搜索；客户端 Harness 获取工具定义、调用模型、把请求交给 Formula，并将结果追加到上下文；Formula 工具服务执行网络搜索，返回结果。前一轮的搜索结果由此进入下一轮请求，模型可以据此修改查询。
+
+![图 1-5 模型主导的工具调用：客户端循环与服务端托管循环](../../assets/images/fig-1-5-client-loop-vs-server-hosted.png)
+
+*图 1-5　模型主导的工具调用：客户端循环与服务端托管循环（书 §1.1.5）。上半正是本节的三方分工：客户端 Harness 组织、Kimi K3 决策、Formula 服务执行搜索。*
 
 对照成一张表：
 

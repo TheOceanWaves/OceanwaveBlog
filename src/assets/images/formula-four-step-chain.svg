@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" role="img" aria-label="Formula 官方工具四步调用链路时序图">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1f2937" />
+    </marker>
+  </defs>
+  <style>
+    text {
+      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+      fill: #1f2937;
+    }
+    .panel { fill: #f3f6fb; stroke: #1f2937; stroke-width: 1.5; }
+    .band { fill: #e3ebf7; stroke: #1f2937; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #1f2937; stroke-width: 1.5; }
+    .head { font-size: 20px; font-weight: 700; text-anchor: middle; }
+    .title { font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .body { font-size: 13px; text-anchor: middle; fill: #334155; }
+    .call { font-size: 13px; font-weight: 700; }
+    .res { font-size: 12.5px; fill: #475569; }
+    .note { font-size: 14px; text-anchor: middle; }
+    .life { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .line { stroke: #1f2937; stroke-width: 1.5; marker-end: url(#arrow); }
+  </style>
+
+  <rect class="band" x="8" y="8" width="884" height="52" rx="12" />
+  <text class="head" x="450" y="42">Formula 官方工具：四步调用链路（谁在做什么）</text>
+
+  <rect class="panel" x="8" y="72" width="884" height="540" rx="14" />
+
+  <rect class="box" x="40" y="96" width="240" height="92" rx="10" />
+  <text class="title" x="160" y="124">客户端 Harness</text>
+  <text class="body" x="160" y="150">取工具声明 · 调用模型</text>
+  <text class="body" x="160" y="170">派发调用 · 回填上下文</text>
+
+  <rect class="box" x="330" y="96" width="240" height="92" rx="10" />
+  <text class="title" x="450" y="124">Kimi 模型</text>
+  <text class="body" x="450" y="150">只做决策：调不调、调哪个</text>
+  <text class="body" x="450" y="170">参数是什么、要不要再搜</text>
+
+  <rect class="box" x="620" y="96" width="240" height="92" rx="10" />
+  <text class="title" x="740" y="124">Formula 服务</text>
+  <text class="body" x="740" y="150">执行工具（web_search 等）</text>
+  <text class="body" x="740" y="170">返回 status + output</text>
+
+  <line class="life" x1="160" y1="188" x2="160" y2="508" />
+  <line class="life" x1="450" y1="188" x2="450" y2="508" />
+  <line class="life" x1="740" y1="188" x2="740" y2="508" />
+
+  <line class="line" x1="160" y1="240" x2="734" y2="240" />
+  <text class="call" x="176" y="230">① GET /v1/formulas/{uri}/tools</text>
+  <text class="res" x="176" y="258">→ 拿到工具声明（uri 形如 moonshot/web-search:latest）</text>
+
+  <line class="line" x1="160" y1="330" x2="444" y2="330" />
+  <text class="call" x="176" y="320">② POST /v1/chat/completions（带上工具声明）</text>
+  <text class="res" x="176" y="348">→ 模型返回标准 function 类型的 tool_calls（只决策，不执行）</text>
+
+  <line class="line" x1="160" y1="420" x2="734" y2="420" />
+  <text class="call" x="176" y="410">③ POST /v1/formulas/{uri}/fibers（name + arguments 原样透传）</text>
+  <text class="res" x="176" y="438">→ 一次 Fiber：status + output（此步产生 tool_call 计费）</text>
+
+  <line class="line" x1="160" y1="500" x2="444" y2="500" />
+  <text class="call" x="176" y="490">④ POST /v1/chat/completions（追加 role: "tool" 消息，tool_call_id 对齐）</text>
+  <text class="res" x="176" y="518">→ 模型继续推理：给出最终答案，或再发新的 tool_calls</text>
+
+  <rect class="band" x="40" y="532" width="820" height="56" rx="10" />
+  <text class="note" x="450" y="566">四步里只有第 ③ 步在 Formula 侧执行，其余三步都在客户端 Harness；模型只负责决策。</text>
+</svg>
