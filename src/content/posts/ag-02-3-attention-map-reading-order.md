@@ -13,6 +13,8 @@ section: "2.3"
 
 按四步读：先用**图 2-6** 把「一个格子是什么意思」弄明白（书里说的是示意权重，为了便于展示把句子拆成四个语义单元）；再用 **StreamingLLM 的 Figure 2** 换成真实模型、真实数据，并且学会**按层读**（最底两层是 local 模式，往上所有层所有头都重仓首个 token）；然后回到**图 2-7**，把前两步学到的东西在这张书里的图上逐项对上（长序列、输入/推理/回答三段、第 0/13/27 层、对数灰度）；最后用 **Lost in the Middle** 把「模型看哪儿」落成「上下文该怎么摆」，与 §2.3 的缓存友好设计接上。每一步补的都是上一步缺的那一块：图 2-6 有格子含义但权重是示意，StreamingLLM 有真实模型但图不是书里的、而且必须按层看，图 2-7 是书里那套完整装置但直接看会懵，Lost in the Middle 把位置效应变成可操作的工程结论。
 
+![注意力图四步读法：每一步补上一步缺的东西](../../assets/images/attention-map-four-steps.svg)
+
 ## 四步顺序：每一步补上一步缺的东西
 
 | 步 | 用哪张图 / 哪份材料 | 它给你什么 | 它缺什么，所以要往下走 |
@@ -60,6 +62,8 @@ section: "2.3"
 
 > 把每个位置的权重排成矩阵，就得到注意力热力图。每行对应一个 Query，每列对应一个 Key，颜色深浅表示权重大小。因果掩码允许当前位置读取自己和前面的位置，图中用 × 标出被屏蔽的位置，它们经过 softmax 后的权重为零。这一结构适用于输入处理和后续生成。
 > ——（§2.3，书内 p.45）
+
+![图 2-6 注意力机制的直观理解（参考书 §2.3，书内 p.45）](../../assets/images/fig-2-6-attention-intuition.png)
 
 把这句话落到图 2-6 上，你能看到的是：
 
@@ -126,6 +130,10 @@ section: "2.3"
 
 （译：Llama-2-7B 在 256 个句子、每句长度 16 上的**平均**注意力 logits 可视化。观察有两点：(1) 最底两层（第 0、1 层）的注意力图呈「局部」模式，近处 token 得到更多注意力；(2) 越过最底两层之后，模型在所有层、所有头上都强烈地关注首个 token。）
 
+![StreamingLLM Figure 2：Llama-2-7B 在 256 个句子（每句 16 token）上平均的注意力 logits（Xiao et al., ICLR 2024）](../../assets/images/streamingllm-fig2-attention-logits.png)
+
+（论文原图，CC BY 4.0；出处见文末「参考」。）
+
 从这条图注里可以直接读到四个「读图设置」，缺一个你都会读错：
 
 1. **模型**：Llama-2-7B（不是书里图 2-7 的 Qwen3-0.6B）；
@@ -177,6 +185,8 @@ section: "2.3"
 
 （提醒一句：「计算 17 × 23」说的是右列这条序列的**任务内容**——模型被要求算 17 × 23 这道题；它的**长度**由横轴与底部注给出（0–579）。两者不是一回事，书里也没有把位置总数写出来，见「我的解读与书里没明说的边界」。）
 
+![图 2-7 注意力热力图可视化（参考书 §2.3，书内 p.46）：左列是 9 个 token 的短句，右列是计算 17 × 23 的生成序列](../../assets/images/fig-2-7-attention-heatmap.png)
+
 把这段翻成四个要素，正好对应你要在图上看的四件事：
 
 | 要素 | 具体值 | 图上在哪看到 |
@@ -221,6 +231,8 @@ section: "2.3"
 > ——（§2.3，书内 p.46，脚注 a 见书内 p.47）
 
 这一段是对着读的模板：**先选一列（首 token 那一列），再取这一列的平均（这就是「九个位置平均分给首个 token 多少权重」），然后跨层比**。你真的可以按书里的办法在图上做一次：左列三幅图第一列九个格子，第 0 层是几格中灰、第 13 层和第 27 层几乎是黑的；用对数色标去读，黑=1、深灰≈0.1 附近，所以 83.2% 看起来就是「整条黑」。这和书里「对数刻度，便于同时看清较强与较弱的注意力权重」（书内 p.45）是对得上的。
+
+![图 2-7 左列放大：短句 · 第 0 / 13 / 27 层，第一列（首个 token 那一列）随层号变黑](../../assets/images/fig-2-7-left-column.png)
 
 **线索 2：推理区域。**
 
@@ -293,6 +305,8 @@ section: "2.3"
 > We analyze the performance of language models on two tasks that require identifying relevant information in their input contexts: multi-document question answering and key-value retrieval. We find that performance can degrade significantly when changing the position of relevant information… In particular, we observe that performance is often highest when relevant information occurs at the beginning or end of the input context, and significantly degrades when models must access relevant information in the middle of long contexts, even for explicitly long-context models.
 
 （译：我们分析模型在两类任务上的表现：多文档问答与键值检索。发现只要改变相关信息的位置，性能就能显著下降。特别是，当相关信息出现在输入上下文的开头或结尾时性能常常最高，而当模型必须访问长上下文中间的信息时会显著下降——即使是明确以长上下文为目标的模型。）
+
+![位置效应示意图：相关信息在开头或结尾时最好用，在中间时最难被有效利用（自绘示意图，非论文原图）](../../assets/images/lost-in-the-middle-u-curve.svg)
 
 三点要说明白：
 

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" role="img" aria-label="位置效应示意图：相关信息在开头或结尾时最好用，在中间时最难被有效利用（自绘示意，非论文原图）">
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1f2937" />
+    </marker>
+  </defs>
+  <style>
+    text {
+      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+      fill: #1f2937;
+    }
+    .band { fill: #e3ebf7; stroke: #1f2937; stroke-width: 1.5; }
+    .panel { fill: #f3f6fb; stroke: #1f2937; stroke-width: 1.5; }
+    .head { font-size: 19px; font-weight: 700; text-anchor: middle; }
+    .axis { stroke: #1f2937; stroke-width: 1.5; fill: none; marker-end: url(#arrow2); }
+    .curve { stroke: #1f2937; stroke-width: 3; fill: none; stroke-linecap: round; }
+    .guide { stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5 5; }
+    .tick { font-size: 14px; text-anchor: middle; }
+    .axlabel { font-size: 13px; fill: #475569; }
+    .call { font-size: 14px; font-weight: 700; }
+    .chip { fill: #ffffff; stroke: #1f2937; stroke-width: 1.2; }
+    .chipText { font-size: 13px; font-weight: 700; text-anchor: middle; }
+    .note { font-size: 12.5px; fill: #475569; text-anchor: middle; }
+  </style>
+
+  <rect class="band" x="8" y="8" width="884" height="52" rx="12" />
+  <text class="head" x="450" y="42">位置效应：相关信息在开头或结尾最好用，在中间最难被有效利用</text>
+
+  <rect class="panel" x="8" y="72" width="884" height="440" rx="14" />
+
+  <!-- 坐标轴 -->
+  <line class="axis" x1="110" y1="400" x2="852" y2="400" />
+  <line class="axis" x1="110" y1="400" x2="110" y2="108" />
+
+  <!-- 竖向参考线 -->
+  <line class="guide" x1="150" y1="160" x2="150" y2="400" />
+  <line class="guide" x1="480" y1="348" x2="480" y2="400" />
+  <line class="guide" x1="800" y1="170" x2="800" y2="400" />
+
+  <!-- U 形曲线 -->
+  <path class="curve" d="M 150 160 C 240 175, 310 340, 480 348 C 650 356, 720 200, 800 170" />
+
+  <!-- 曲线标注 -->
+  <text class="call" x="160" y="146">开头：最好用</text>
+  <text class="call" x="480" y="328" text-anchor="middle">中间：显著下降</text>
+  <text class="call" x="790" y="156" text-anchor="end">结尾：最好用</text>
+
+  <!-- 刻度与轴标签 -->
+  <text class="tick" x="150" y="424">开头</text>
+  <text class="tick" x="480" y="424">中间</text>
+  <text class="tick" x="800" y="424">结尾</text>
+  <text class="axlabel" x="480" y="500" text-anchor="middle">横轴：相关信息在输入上下文中的位置</text>
+  <text class="axlabel" transform="rotate(-90 60 255)" x="60" y="255" text-anchor="middle">任务表现（示意，无刻度）</text>
+
+  <!-- 工程动作 -->
+  <rect class="chip" x="60" y="444" width="180" height="32" rx="8" />
+  <text class="chipText" x="150" y="465">常驻规则放前部</text>
+  <rect class="chip" x="390" y="444" width="180" height="32" rx="8" />
+  <text class="chipText" x="480" y="465">中间：最难被有效利用</text>
+  <rect class="chip" x="710" y="444" width="180" height="32" rx="8" />
+  <text class="chipText" x="800" y="465">当前目标与进度放末尾</text>
+
+  <text class="note" x="450" y="532">自绘示意图：依据 Liu et al., TACL 2024 摘要的定性结论绘制，非论文原图；纵轴为示意，不含数值刻度。</text>
+</svg>
